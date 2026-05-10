@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Junius Pro Calculator</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --panel: #161b22;
+            --sci-color: #58a6ff;
+            --lin-color: #7ee787;
+            --quad-color: #d2a8ff;
+            --danger: #f85149;
+            --text: #c9d1d9;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .calc-box {
+            width: 350px;
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 18px;
+            border: 1px solid #30363d;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+
+        .mode-selector {
+            display: flex;
+            margin-bottom: 20px;
+            background: #0d1117;
+            padding: 4px;
+            border-radius: 10px;
+            gap: 5px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px 2px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #8b949e;
+        }
+
+        .active-sci { background: var(--sci-color) !important; color: #000 !important; }
+        .active-lin { background: var(--lin-color) !important; color: #000 !important; }
+        .active-quad { background: var(--quad-color) !important; color: #000 !important; }
+
+        .screen {
+            background: #000;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: right;
+            margin-bottom: 20px;
+            border: 1px solid #30363d;
+        }
+
+        #hist { font-size: 14px; color: #8b949e; min-height: 20px; }
+        #val { font-size: 28px; font-weight: bold; overflow-x: auto; white-space: nowrap; }
+
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+        button {
+            padding: 18px 5px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            color: white;
+            background: #21262d;
+            font-weight: 600;
+        }
+                button:active { transform: scale(0.95); }
+
+        .sci-key { color: var(--sci-color); }
+        .lin-key { color: var(--lin-color); }
+        .quad-key { color: var(--quad-color); }
+        .op-key { color: #f0883e; }
+        .del-key { background: #30363d; color: #ff7b72; }
+        .ac-key { background: var(--danger); color: white; }
+        
+        .solve-btn { grid-column: span 2; color: black; font-weight: bold; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="calc-box">
+    <!-- Mode Switcher -->
+    <div class="mode-selector">
+        <div id="m1" class="mode-btn active-sci" onclick="setMode('sci')">Scientific</div>
+        <div id="m2" class="mode-btn" onclick="setMode('lin')">Linear</div>
+        <div id="m3" class="mode-btn" onclick="setMode('quad')">Quadratic</div>
+    </div>
+
+    <!-- Display Area -->
+    <div class="screen">
+        <div id="hist"></div>
+        <div id="val">0</div>
+    </div>
+
+    <!-- UI 1: SCIENTIFIC -->
+    <div id="uiSci" class="grid">
+        <button class="sci-key" onclick="add('sin(')">sin</button>
+        <button class="sci-key" onclick="add('cos(')">cos</button>
+        <button class="sci-key" onclick="add('tan(')">tan</button>
+        <button class="sci-key" onclick="add('sqrt(')">√</button>
+        <button class="sci-key" onclick="add('(')">(</button>
+        <button class="sci-key" onclick="add(')')">)</button>
+        <button class="del-key" onclick="del()">DEL</button>
+        <button class="ac-key" onclick="ac()">AC</button>
+        <button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button><button class="op-key" onclick="add('/')">/</button>
+        <button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button><button class="op-key" onclick="add('*')">×</button>
+        <button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button><button class="op-key" onclick="add('-')">-</button>
+                <button onclick="add('0')">0</button><button onclick="add('.')">.</button><button class="op-key" onclick="add('+')">+</button>
+        <button onclick="solveSci()" class="op-key">=</button>
+    </div>
+
+    <!-- UI 2: LINEAR -->
+    <div id="uiLin" class="grid hidden">
+        <button class="lin-key" onclick="add('x')">X</button>
+        <button class="lin-key" onclick="add('=')">=</button>
+        <button class="del-key" onclick="del()">DEL</button>
+        <button class="ac-key" onclick="ac()">AC</button>
+        <button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button><button class="op-key" onclick="add('+')">+</button>
+        <button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button><button class="op-key" onclick="add('-')">-</button>
+        <button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button><button class="op-key" onclick="add('*')">×</button>
+        <button onclick="add('0')">0</button><button onclick="add('.')">.</button>
+        <button class="solve-btn" style="background:var(--lin-color)" onclick="solveLin()">SOLVE LIN</button>
+    </div>
+
+    <!-- UI 3: QUADRATIC (FIXED X BUTTON AND ORDER) -->
+    <div id="uiQuad" class="grid">
+        <button class="quad-key" onclick="add('x^2')">x²</button>
+        <button class="quad-key" onclick="add('x')"
+        >X</button>
+        <button class="del-key" onclick="del()">DEL</button>
+        <button class="ac-key" onclick="ac()">AC</button>
+        
+        <button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button><button class="op-key" onclick="add('+')">+</button>
+        
+        <button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button><button class="op-key" onclick="add('-')">-</button>
+        
+        <button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button><button class="op-key" onclick="add('=0')">=0</button>
+        
+        <button onclick="add('0')">0</button><button onclick="add('.')">.</button>
+        <button class="solve-btn" style="background:var(--quad-color)" onclick="solveQuad()">SOLVE QUAD</button>
+    </div>
+</div>
+
+<script>
+    let mode = 'sci';
+    const valDisplay = document.getElementById('val');
+    const histDisplay = document.getElementById('hist');
+
+    function setMode(m) {
+        mode = m; ac();
+        document.getElementById('m1').className = (m === 'sci') ? "mode-btn active-sci" : "mode-btn";
+        document.getElementById('m2').className = (m === 'lin') ? "mode-btn active-lin" : "mode-btn";
+        document.getElementById('m3').className = (m === 'quad') ? "mode-btn active-quad" : "mode-btn";
+        
+        document.getElementById('uiSci').classList.toggle('hidden', m !== 'sci');
+        document.getElementById('uiLin').classList.toggle('hidden', m !== 'lin');
+        document.getElementById('uiQuad').classList.toggle('hidden', m !== 'quad');
+    }
+
+    // Initialize mode
+    setMode('sci');
+
+    function add(v) {
+        if (valDisplay.innerText === "0" || valDisplay.innerText === "Error") valDisplay.innerText = v;
+        else valDisplay.innerText += v;
+    }
+
+    function del() {
+        if (valDisplay.innerText.length > 1) valDisplay.innerText = valDisplay.innerText.slice(0, -1);
+        else valDisplay.innerText = "0";
+    }
+
+    function ac() { valDisplay.innerText = "0"; histDisplay.innerText = ""; }
+
+    const sin = (d) => { let r = Math.sin(d * Math.PI / 180); return Math.abs(r) < 1e-10 ? 0 : r; };
+    const cos = (d) => { let r = Math.cos(d * Math.PI / 180); return Math.abs(r) < 1e-10 ? 0 : r; };
+    const tan = (d) => { if (Math.abs(d % 180) === 90) return "Infinity"; let r = Math.tan(d * Math.PI / 180); return Math.abs(r) < 1e-10 ? 0 : r; };
+    const sqrt = (n) => Math.sqrt(n);
+
+    function solveSci() {
+        try {
+            let exp = valDisplay.innerText;
+            histDisplay.innerText = exp + " =";
+            let res = eval(exp);
+            valDisplay.innerText = Number.isInteger(res) ? res : parseFloat(res.toFixed(8));
+        } catch (e) { valDisplay.innerText = "Error"; }
+    }
+
+    function solveLin() {
+        try {
+            let eq = valDisplay.innerText.replace(/\s+/g, '');
+            let [left, right] = eq.split('=');
+            let rVal = eval(right || "0");
+            let f = (x) => eval(left.replace(/x/g, `(${x})`).replace(/(\d)\(/g, '$1*('));
+            let b = f(0), a = f(1) - b;
+            valDisplay.innerText = a === 0 ? "No Solution" : "x = " + parseFloat(((rVal - b) / a).toFixed(4));
+        } catch (e) { valDisplay.innerText = "Error"; }
+    }
+
+    function solveQuad() {
+        try {
+            let eq = valDisplay.innerText.replace(/\s+/g, '').replace('=0', '');
+            // This function puts * between numbers and X
+            let format = (s, x) => s.replace(/x\^2/g, `(${x}*${x})`)
+            .replace(/x/g, `(${x})`).replace(/(\d)\(/g, '$1*(');
+            
+            let f = (x) => eval(format(eq, x));
+            let c = f(0);
+            let a_plus_b = f(1) - c;
+            let a_minus_b = f(-1) - c;
+            let a = (a_plus_b + a_minus_b) / 2;
+            let b = a_plus_b - a;
+
+            let d = b * b - 4 * a * c;
+            if (a === 0) valDisplay.innerText = "Not Quadratic";
+            else if (d < 0) valDisplay.innerText = "No Real Roots";
+            else {
+                let x1 = (-b + Math.sqrt(d)) / (2 * a);
+                let x2 = (-b - Math.sqrt(d)) / (2 * a);
+                valDisplay.innerText = (d === 0) ? `x = ${x1}` : `x1=${x1.toFixed(2)}, x2=${x2.toFixed(2)}`;
+            }
+        } catch (e) { valDisplay.innerText = "Error"; }
+    }
+</script>
+</body>
+</html>
